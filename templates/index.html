@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ profile.name }} — Cloud &amp; DevOps Portfolio</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("portfolio-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <nav class="topbar">
@@ -17,6 +29,9 @@
         <a href="#competencies">DevOps Stack</a>
         <a href="#projects">Assignments &amp; Projects</a>
         <a href="#comments">Comments</a>
+        <button type="button" id="theme-toggle" class="btn btn-outline-light" aria-label="Toggle light or dark mode">
+          Dark Mode
+        </button>
         {% if is_admin %}
           <span class="role-pill">Admin Mode</span>
           <form method="post" action="{{ url_for('logout') }}" style="display:inline; margin:0;">
@@ -35,15 +50,29 @@
         <img src="{{ url_for('static', filename='profile.jpg') }}" alt="{{ profile.name }} profile photo">
       </div>
       <div>
-        <span class="availability-badge">{{ profile.availability }}</span>
+        {% if profile.availability %}
+          <span class="availability-badge">{{ profile.availability }}</span>
+        {% endif %}
         <h1>{{ profile.name }}</h1>
-        <p class="hero-role">{{ profile.role }}</p>
-        <p class="hero-location">{{ profile.location }}</p>
-        <p class="hero-bio">{{ profile.bio }}</p>
+        {% if profile.role %}
+          <p class="hero-role">{{ profile.role }}</p>
+        {% endif %}
+        {% if profile.location %}
+          <p class="hero-location">{{ profile.location }}</p>
+        {% endif %}
+        {% if profile.bio %}
+          <p class="hero-bio">{{ profile.bio }}</p>
+        {% endif %}
         <div class="hero-actions">
-          <a href="{{ profile.linkedin }}" target="_blank" rel="noopener" class="btn btn-primary">LinkedIn Profile</a>
-          <a href="{{ profile.github }}" target="_blank" rel="noopener" class="btn btn-outline-light">GitHub</a>
-          <a href="{{ profile.youtube }}" target="_blank" rel="noopener" class="btn btn-outline-light">YouTube</a>
+          {% if profile.linkedin %}
+            <a href="{{ profile.linkedin }}" target="_blank" rel="noopener" class="btn btn-primary">LinkedIn Profile</a>
+          {% endif %}
+          {% if profile.github %}
+            <a href="{{ profile.github }}" target="_blank" rel="noopener" class="btn btn-outline-light">GitHub</a>
+          {% endif %}
+          {% if profile.youtube %}
+            <a href="{{ profile.youtube }}" target="_blank" rel="noopener" class="btn btn-outline-light">YouTube</a>
+          {% endif %}
           <a href="#comments" class="btn btn-outline-light">Leave a Comment</a>
         </div>
       </div>
@@ -161,8 +190,12 @@
       {% for proj in projects %}
         <article class="card project-card">
           <div class="project-top">
-            <span class="project-badge">{{ proj.tab_label }}</span>
-            <span>{{ proj.tag }}</span>
+            {% if proj.tab_label %}
+              <span class="project-badge">{{ proj.tab_label }}</span>
+            {% endif %}
+            {% if proj.tag %}
+              <span>{{ proj.tag }}</span>
+            {% endif %}
           </div>
           <h3>{{ proj.title }}</h3>
           <p>{{ proj.description }}</p>
@@ -248,8 +281,13 @@
       {% for c in comments %}
         <div class="comment-item">
           <div class="comment-header">
-            <strong>{{ c.author_name }}</strong>
-            {% if c.subject %}<span>{{ c.subject }}</span>{% endif %}
+            <div>
+              <strong>{{ c.author_name }}</strong>
+              {% if c.subject %}<span>— {{ c.subject }}</span>{% endif %}
+            </div>
+            {% if c.created_at %}
+              <small style="color: var(--text-muted);">{{ c.created_at.strftime("%d %b %Y, %I:%M %p") }}</small>
+            {% endif %}
           </div>
           <p style="margin: 0;">{{ c.message }}</p>
 
@@ -298,13 +336,37 @@
 
   <footer>
     <div class="container">
-      <p style="margin: 0 0 6px;"><strong>{{ profile.name }}</strong> · {{ profile.role }}</p>
+      <p style="margin: 0 0 6px;"><strong>{{ profile.name }}</strong>{% if profile.role %} · {{ profile.role }}{% endif %}</p>
       <p style="margin: 0;">
-        <a href="{{ profile.linkedin }}" target="_blank" rel="noopener" style="color: #a7f3d0;">LinkedIn</a> ·
-        <a href="{{ profile.github }}" target="_blank" rel="noopener" style="color: #a7f3d0;">GitHub</a> ·
-        <a href="mailto:{{ profile.email }}" style="color: #a7f3d0;">{{ profile.email }}</a>
+        {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" rel="noopener" style="color: #a7f3d0;">LinkedIn</a>{% endif %}
+        {% if profile.github %} · <a href="{{ profile.github }}" target="_blank" rel="noopener" style="color: #a7f3d0;">GitHub</a>{% endif %}
+        {% if profile.email %} · <a href="mailto:{{ profile.email }}" style="color: #a7f3d0;">{{ profile.email }}</a>{% endif %}
       </p>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("theme-toggle");
+      var root = document.documentElement;
+      if (!btn) return;
+
+      function syncLabel() {
+        var isDark = root.getAttribute("data-theme") === "dark";
+        btn.textContent = isDark ? "Light Mode" : "Dark Mode";
+      }
+
+      syncLabel();
+
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("portfolio-theme", next);
+        } catch (e) {}
+        syncLabel();
+      });
+    })();
+  </script>
 </body>
 </html>
