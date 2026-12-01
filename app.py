@@ -31,7 +31,7 @@ ADMIN_PASSWORD_HASH = generate_password_hash(
 db = SQLAlchemy(app)
 
 INITIAL_PROFILE = {
-    "name": "Hanita Binte Ab Hamid",
+    "name": "Hanita Binte Hamid",
     "role": "Cloud Support & DevOps Engineer | IT Operations & Infrastructure Automation",
     "location": "Singapore (Open to Hybrid / Remote Roles)",
     "availability": "Available for Cloud Support, Junior DevOps & Site Reliability Roles",
