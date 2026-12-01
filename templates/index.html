@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ profile.name }} — Cloud &amp; DevOps Portfolio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('home') }}" class="brand-mark">
+        <span class="brand-dot"></span>
+        <span>{{ profile.name }}</span>
+      </a>
+      <div class="nav-links">
+        <a href="#competencies">DevOps Stack</a>
+        <a href="#projects">Assignments &amp; Projects</a>
+        <a href="#comments">Comments</a>
+        {% if is_admin %}
+          <span class="role-pill">Admin Mode</span>
+          <form method="post" action="{{ url_for('logout') }}" style="display:inline; margin:0;">
+            <button type="submit" class="btn btn-outline-light">Log Out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-outline-light">Admin Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div class="avatar-frame">
+        <img src="{{ url_for('static', filename='profile.jpg') }}" alt="{{ profile.name }} profile photo">
+      </div>
+      <div>
+        <span class="availability-badge">{{ profile.availability }}</span>
+        <h1>{{ profile.name }}</h1>
+        <p class="hero-role">{{ profile.role }}</p>
+        <p class="hero-location">{{ profile.location }}</p>
+        <p class="hero-bio">{{ profile.bio }}</p>
+        <div class="hero-actions">
+          <a href="{{ profile.linkedin }}" target="_blank" rel="noopener" class="btn btn-primary">LinkedIn Profile</a>
+          <a href="{{ profile.github }}" target="_blank" rel="noopener" class="btn btn-outline-light">GitHub</a>
+          <a href="{{ profile.youtube }}" target="_blank" rel="noopener" class="btn btn-outline-light">YouTube</a>
+          <a href="#comments" class="btn btn-outline-light">Leave a Comment</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, msg in messages %}
+            <div class="flash flash-{{ category if category in ['success', 'error'] else 'success' }}">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if is_admin %}
+      <section id="admin-profile" class="section">
+        <div class="section-header">
+          <h2>Admin: Edit Profile &amp; Links</h2>
+          <span class="role-pill">Authenticated</span>
+        </div>
+        <div class="card card-accent">
+          <form method="post" action="{{ url_for('edit_profile') }}">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="profile-name">Full Name</label>
+                <input id="profile-name" type="text" name="name" value="{{ profile.name }}">
+              </div>
+              <div class="form-field">
+                <label for="profile-location">Location &amp; Work Mode</label>
+                <input id="profile-location" type="text" name="location" value="{{ profile.location }}">
+              </div>
+              <div class="form-field full-width">
+                <label for="profile-role">Headline / Role</label>
+                <input id="profile-role" type="text" name="role" value="{{ profile.role }}">
+              </div>
+              <div class="form-field full-width">
+                <label for="profile-availability">Availability Status</label>
+                <input id="profile-availability" type="text" name="availability" value="{{ profile.availability }}">
+              </div>
+              <div class="form-field">
+                <label for="profile-linkedin">LinkedIn URL</label>
+                <input id="profile-linkedin" type="text" name="linkedin" value="{{ profile.linkedin }}">
+              </div>
+              <div class="form-field">
+                <label for="profile-github">GitHub URL</label>
+                <input id="profile-github" type="text" name="github" value="{{ profile.github }}">
+              </div>
+              <div class="form-field full-width">
+                <label for="profile-bio">Professional Summary</label>
+                <textarea id="profile-bio" name="bio" rows="3">{{ profile.bio }}</textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-secondary">Save Profile Changes</button>
+          </form>
+        </div>
+      </section>
+    {% endif %}
+
+    <section id="competencies" class="section">
+      <div class="section-header">
+        <h2>Core DevOps &amp; Cloud Capabilities</h2>
+      </div>
+      <div class="matrix-grid">
+        <div class="matrix-box">
+          <h3>Cloud &amp; Infrastructure as Code</h3>
+          <p>Provisioning cloud resources and packaging applications for reliable, repeatable deployments.</p>
+          <div class="tag-row">
+            <span class="tag">Microsoft Azure</span>
+            <span class="tag">Terraform</span>
+            <span class="tag">Docker</span>
+            <span class="tag">Azure Container Registry</span>
+          </div>
+        </div>
+        <div class="matrix-box">
+          <h3>CI/CD &amp; Source Control</h3>
+          <p>Automating build, test, and release workflows with version control best practices.</p>
+          <div class="tag-row">
+            <span class="tag">GitHub Actions</span>
+            <span class="tag">Git &amp; GitHub</span>
+            <span class="tag">Automated Testing</span>
+          </div>
+        </div>
+        <div class="matrix-box">
+          <h3>Linux Systems &amp; Python Scripting</h3>
+          <p>Automating host diagnostics, scheduled jobs, firewall rules, and defensive CLI utilities.</p>
+          <div class="tag-row">
+            <span class="tag">Ubuntu Linux</span>
+            <span class="tag">Bash &amp; Cron</span>
+            <span class="tag">Python 3 &amp; Flask</span>
+            <span class="tag">Nmap &amp; UFW</span>
+          </div>
+        </div>
+        <div class="matrix-box">
+          <h3>Service Reliability &amp; Operations</h3>
+          <p>Bringing structured incident discipline, operational clarity, and user-first design to every build.</p>
+          <div class="tag-row">
+            <span class="tag">ITIL Service Operations</span>
+            <span class="tag">SQLite &amp; Flask-SQLAlchemy</span>
+            <span class="tag">UI/UX (Figma)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <div class="section-header">
+        <h2>Assignments &amp; DevOps Projects</h2>
+      </div>
+
+      {% for proj in projects %}
+        <article class="card project-card">
+          <div class="project-top">
+            <span class="project-badge">{{ proj.tab_label }}</span>
+            <span>{{ proj.tag }}</span>
+          </div>
+          <h3>{{ proj.title }}</h3>
+          <p>{{ proj.description }}</p>
+
+          {% if proj.tech_stack %}
+            <div class="tag-row">
+              {% for item in proj.tech_stack.split(',') if item.strip() %}
+                <span class="tag">{{ item.strip() }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% if proj.highlights %}
+            <ul class="highlights-list">
+              {% for line in proj.highlights.splitlines() if line.strip() %}
+                <li>{{ line }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          {% if proj.repo_url %}
+            <p style="margin-bottom: 0;">
+              <a href="{{ proj.repo_url }}" target="_blank" rel="noopener">View Project / Repository &rarr;</a>
+            </p>
+          {% endif %}
+
+          {% if is_admin %}
+            <div class="admin-toolbar">
+              <a href="{{ url_for('edit_project', project_id=proj.id) }}" class="btn btn-secondary">Edit Assignment</a>
+              <form method="post" action="{{ url_for('delete_project', project_id=proj.id) }}" style="display:inline; margin:0;">
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+
+      {% if is_admin %}
+        <div class="card card-accent">
+          <h3>Add New Assignment or Project</h3>
+          <form method="post" action="{{ url_for('add_project') }}">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="proj-tab">Tab / Label</label>
+                <input id="proj-tab" type="text" name="tab_label" placeholder="Assignment 3">
+              </div>
+              <div class="form-field">
+                <label for="proj-tag">Category Tag</label>
+                <input id="proj-tag" type="text" name="tag" placeholder="Assignment 3 · CI/CD & Cloud">
+              </div>
+              <div class="form-field full-width">
+                <label for="proj-title">Project / Assignment Title</label>
+                <input id="proj-title" type="text" name="title" required placeholder="e.g. Automated Azure Deployment Pipeline">
+              </div>
+              <div class="form-field full-width">
+                <label for="proj-desc">Overview &amp; Architecture Summary</label>
+                <textarea id="proj-desc" name="description" rows="3" required placeholder="Describe what you built, the problem solved, and how it runs..."></textarea>
+              </div>
+              <div class="form-field">
+                <label for="proj-tech">Tech Stack (comma-separated)</label>
+                <input id="proj-tech" type="text" name="tech_stack" placeholder="Python, Flask, Docker, GitHub Actions">
+              </div>
+              <div class="form-field">
+                <label for="proj-url">Repository or Live URL</label>
+                <input id="proj-url" type="text" name="repo_url" placeholder="https://github.com/...">
+              </div>
+              <div class="form-field full-width">
+                <label for="proj-highlights">Key Outcomes / Highlights (one per line)</label>
+                <textarea id="proj-highlights" name="highlights" rows="3" placeholder="Automated deployment workflow on push to main&#10;Verified health checks and clean error handling"></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Publish Assignment</button>
+          </form>
+        </div>
+      {% endif %}
+    </section>
+
+    <section id="comments" class="section">
+      <div class="section-header">
+        <h2>Visitor Notes &amp; Comments</h2>
+      </div>
+
+      {% for c in comments %}
+        <div class="comment-item">
+          <div class="comment-header">
+            <strong>{{ c.author_name }}</strong>
+            {% if c.subject %}<span>{{ c.subject }}</span>{% endif %}
+          </div>
+          <p style="margin: 0;">{{ c.message }}</p>
+
+          {% if is_admin %}
+            <form method="post" action="{{ url_for('edit_comment', comment_id=c.id) }}" class="comment-inline-edit">
+              <input type="text" name="message" value="{{ c.message }}">
+              <button type="submit" class="btn btn-secondary">Save Comment</button>
+            </form>
+            <form method="post" action="{{ url_for('delete_comment', comment_id=c.id) }}" style="display:inline; margin-top: 8px;">
+              <button type="submit" class="btn btn-danger">Delete Comment</button>
+            </form>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="card">
+          <p style="margin: 0;">No comments yet. Leave a note or feedback below.</p>
+        </div>
+      {% endfor %}
+
+      <div class="card">
+        <h3>Leave a Comment</h3>
+        <form method="post" action="{{ url_for('home') }}">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="comment-name">Your Name</label>
+              <input id="comment-name" type="text" name="name" required>
+            </div>
+            <div class="form-field">
+              <label for="comment-email">Your Email</label>
+              <input id="comment-email" type="email" name="email" required>
+            </div>
+            <div class="form-field full-width">
+              <label for="comment-subject">Topic / Subject</label>
+              <input id="comment-subject" type="text" name="subject" placeholder="Feedback, collaboration, or role inquiry">
+            </div>
+            <div class="form-field full-width">
+              <label for="comment-message">Message</label>
+              <textarea id="comment-message" name="message" rows="3" required></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Post Comment</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p style="margin: 0 0 6px;"><strong>{{ profile.name }}</strong> · {{ profile.role }}</p>
+      <p style="margin: 0;">
+        <a href="{{ profile.linkedin }}" target="_blank" rel="noopener" style="color: #a7f3d0;">LinkedIn</a> ·
+        <a href="{{ profile.github }}" target="_blank" rel="noopener" style="color: #a7f3d0;">GitHub</a> ·
+        <a href="mailto:{{ profile.email }}" style="color: #a7f3d0;">{{ profile.email }}</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

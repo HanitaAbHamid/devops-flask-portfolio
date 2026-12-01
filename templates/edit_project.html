@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Assignment — {{ project.title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('home') }}#projects" class="brand-mark">
+        <span class="brand-dot"></span>
+        <span>Back to Assignments</span>
+      </a>
+      <div class="nav-links">
+        <span class="role-pill">Admin Mode</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="max-width: 760px; padding-top: 36px;">
+    <div class="card card-accent">
+      <h1 style="margin-top: 0;">Edit Assignment</h1>
+      <form method="post">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="edit-tab">Tab / Label</label>
+            <input id="edit-tab" type="text" name="tab_label" value="{{ project.tab_label }}">
+          </div>
+          <div class="form-field">
+            <label for="edit-tag">Category Tag</label>
+            <input id="edit-tag" type="text" name="tag" value="{{ project.tag }}">
+          </div>
+          <div class="form-field full-width">
+            <label for="edit-title">Title</label>
+            <input id="edit-title" type="text" name="title" value="{{ project.title }}" required>
+          </div>
+          <div class="form-field full-width">
+            <label for="edit-desc">Description</label>
+            <textarea id="edit-desc" name="description" rows="4" required>{{ project.description }}</textarea>
+          </div>
+          <div class="form-field">
+            <label for="edit-tech">Tech Stack (comma-separated)</label>
+            <input id="edit-tech" type="text" name="tech_stack" value="{{ project.tech_stack }}">
+          </div>
+          <div class="form-field">
+            <label for="edit-url">Repository / Live URL</label>
+            <input id="edit-url" type="text" name="repo_url" value="{{ project.repo_url }}">
+          </div>
+          <div class="form-field full-width">
+            <label for="edit-highlights">Highlights (one per line)</label>
+            <textarea id="edit-highlights" name="highlights" rows="4">{{ project.highlights }}</textarea>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <a href="{{ url_for('home') }}#projects" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login — {{ profile.name if profile else "Portfolio" }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="container topbar-inner">
+      <a href="{{ url_for('home') }}" class="brand-mark">
+        <span class="brand-dot"></span>
+        <span>{{ profile.name if profile else "Portfolio" }}</span>
+      </a>
+      <div class="nav-links">
+        <a href="{{ url_for('home') }}">Visitor View</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="max-width: 520px; padding-top: 48px;">
+    <div class="card card-accent">
+      <h1 style="margin-top: 0;">Admin Sign In</h1>
+      <p style="color: var(--text-muted);">Sign in to add or edit assignments, update your profile, and moderate comments.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, msg in messages %}
+          <div class="flash flash-{{ category if category in ['success', 'error'] else 'success' }}">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <div class="form-field">
+          <label for="username">Username</label>
+          <input id="username" type="text" name="username" required>
+        </div>
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input id="password" type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Log In as Admin</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
