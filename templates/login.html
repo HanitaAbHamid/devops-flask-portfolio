@@ -1,48 +1,79 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="mocha">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Login — {{ profile.name if profile else "Portfolio" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("portfolio-theme");
+        var resolved = "mocha";
+        if (saved === "latte" || saved === "light") {
+          resolved = "latte";
+        } else if (saved === "system" && window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          resolved = "latte";
+        }
+        document.documentElement.setAttribute("data-theme", resolved);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
-  <nav class="topbar">
-    <div class="container topbar-inner">
-      <a href="{{ url_for('home') }}" class="brand-mark">
-        <span class="brand-dot"></span>
-        <span>{{ profile.name if profile else "Portfolio" }}</span>
-      </a>
-      <div class="nav-links">
-        <a href="{{ url_for('home') }}">Visitor View</a>
+  <canvas id="bg-swirl" class="bg-swirl" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <a href="{{ url_for('home') }}" class="site-title">{{ profile.name if profile else "Portfolio" }}</a>
+        <p class="site-subtitle">Admin authentication</p>
+      </div>
+      <div class="header-controls">
+        <a href="{{ url_for('home') }}" class="header-admin-pill">&larr; Back to Table</a>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <main class="container" style="max-width: 520px; padding-top: 48px;">
-    <div class="card card-accent">
-      <h1 style="margin-top: 0;">Admin Sign In</h1>
-      <p style="color: var(--text-muted);">Sign in to add or edit assignments, update your profile, and moderate comments.</p>
+  <main class="narrow-main">
+    <div class="admin-card">
+      <div class="modal-kicker" style="margin-bottom: 6px;">Admin Access</div>
+      <h1 class="about-bio-heading" style="margin-bottom: 8px;">Admin Sign In</h1>
+      <p style="margin: 0 0 18px; color: var(--subtext); font-size: 0.92rem;">
+        Sign in to add or edit project cards, update your About Me profile, and moderate visitor comments.
+      </p>
 
       {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, msg in messages %}
-          <div class="flash flash-{{ category if category in ['success', 'error'] else 'success' }}">{{ msg }}</div>
-        {% endfor %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, msg in messages %}
+              <div class="flash flash-{{ category if category in ['success', 'error'] else 'success' }}">{{ msg }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
       {% endwith %}
 
       <form method="post">
         <input type="hidden" name="next" value="{{ next_url }}">
         <div class="form-field">
           <label for="username">Username</label>
-          <input id="username" type="text" name="username" required>
+          <input id="username" type="text" name="username" required autocomplete="username">
         </div>
         <div class="form-field">
           <label for="password">Password</label>
-          <input id="password" type="password" name="password" required>
+          <input id="password" type="password" name="password" required autocomplete="current-password">
         </div>
-        <button type="submit" class="btn btn-primary">Log In as Admin</button>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Log In as Admin</button>
+          <a href="{{ url_for('home') }}" class="btn btn-secondary">Cancel</a>
+        </div>
       </form>
     </div>
   </main>
+
+  <script src="{{ url_for('static', filename='tabletop.js') }}" defer></script>
 </body>
 </html>

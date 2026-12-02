@@ -30,17 +30,21 @@ ADMIN_PASSWORD_HASH = generate_password_hash(
 
 db = SQLAlchemy(app)
 
+OLD_DEFAULT_BIO_PREFIX = "Results-driven IT Operations & Support specialist"
+
 INITIAL_PROFILE = {
-    "name": "Hanita Binte Hamid",
-    "role": "Cloud Support & DevOps Engineer | IT Operations & Infrastructure Automation",
+    "name": "Hanita Binte Ab Hamid",
+    "role": "Cloud Support & DevOps Student · Linux, Python & CI/CD",
     "location": "Singapore (Open to Hybrid / Remote Roles)",
-    "availability": "Available for Cloud Support, Junior DevOps & Site Reliability Roles",
+    "availability": "Open to Cloud Support, Junior DevOps & Site Reliability Roles after February 2027",
     "bio": (
-        "Results-driven IT Operations & Support specialist transitioning into Cloud Support and DevOps "
-        "through the Generation SG & Temasek Polytechnic SCTP programme (Cohort CSD09). "
-        "Combining hands-on enterprise hardware/OS administration with Linux server automation, "
-        "Python scripting, containerization, and Azure CI/CD pipelines to bridge the gap between "
-        "development and reliable production operations."
+        "Hi, I'm Hanita! A Cloud Support and DevOps student in Singapore, training through the "
+        "Generation programme at Temasek Polytechnic. I started from zero in Linux and worked my "
+        "way through it step by step, building real projects along the way: a network scanner with "
+        "a web dashboard, Python automation tools, and a full deployment with CI/CD. I enjoy "
+        "solving problems, keeping systems running smoothly, and learning by doing. I'm looking "
+        "for Cloud Support, Junior DevOps or Site Reliability roles after February 2027, and I'm "
+        "open to hybrid or remote work."
     ),
     "linkedin": "https://www.linkedin.com/feed/foryou/",
     "github": "https://github.com/HanitaAbHamid",
@@ -102,6 +106,72 @@ INITIAL_PROJECTS = [
     },
 ]
 
+CORE_SKILLS = [
+    {
+        "id": "cloud-iac",
+        "category": "Cloud & IaC",
+        "title": "Cloud & Infrastructure as Code",
+        "summary": "Provisioning cloud resources and packaging applications for reliable, repeatable deployments.",
+        "accent": "teal",
+        "icon": "cloud",
+        "focus": "Cloud & Containers",
+        "tags": ["Microsoft Azure", "Terraform", "Docker", "Azure Container Registry"],
+        "highlights": [
+            "Containerize full-stack web applications with Docker for consistent builds across environments.",
+            "Manage container images in Azure Container Registry and provision infrastructure with Terraform.",
+            "Deploy and troubleshoot cloud-hosted services on Microsoft Azure.",
+        ],
+    },
+    {
+        "id": "cicd-git",
+        "category": "CI/CD",
+        "title": "CI/CD & Source Control",
+        "summary": "Automating build, test, and release workflows with version control best practices.",
+        "accent": "green",
+        "icon": "pipeline",
+        "focus": "Automation",
+        "tags": ["GitHub Actions", "Git & GitHub", "Automated Testing", "Deployment Pipelines"],
+        "highlights": [
+            "Build automated build, test, and deployment workflows using GitHub Actions.",
+            "Maintain clean Git branching, commit history, and pull request workflows.",
+            "Verify application behavior with automated pytest suites before shipping.",
+        ],
+    },
+    {
+        "id": "linux-python",
+        "category": "Linux & Python",
+        "title": "Linux Systems & Python Scripting",
+        "summary": "Automating host diagnostics, scheduled jobs, firewall rules, and defensive CLI utilities.",
+        "accent": "yellow",
+        "icon": "terminal",
+        "focus": "Systems & CLI",
+        "tags": ["Ubuntu Linux", "Bash & Cron", "Python 3 & Flask", "Nmap & UFW"],
+        "highlights": [
+            "Started from zero in Linux and built real Ubuntu administration workflows step by step.",
+            "Write Bash automation scripts scheduled via cron and hardened with UFW firewall rules.",
+            "Develop Python CLI utilities and database-backed Flask web applications.",
+        ],
+    },
+    {
+        "id": "reliability-ops",
+        "category": "Operations",
+        "title": "Service Reliability & Operations",
+        "summary": "Bringing structured incident discipline, operational clarity, and user-first design to every build.",
+        "accent": "peach",
+        "icon": "shield",
+        "focus": "SRE & Support",
+        "tags": ["ITIL Service Operations", "SQLite & Flask-SQLAlchemy", "Troubleshooting", "UI/UX (Figma)"],
+        "highlights": [
+            "Apply calm, methodical troubleshooting to keep Linux and cloud systems running smoothly.",
+            "Design clean relational schemas with SQLite and Flask-SQLAlchemy.",
+            "Combine operational reliability with clear, responsive interfaces.",
+        ],
+    },
+]
+
+PROJECT_CARD_ACCENTS = ["mauve", "lavender", "sapphire", "pink", "teal", "green"]
+PROJECT_CARD_ICONS = ["rocket", "network", "code", "layers", "server", "book"]
+
 
 class Profile(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -153,12 +223,90 @@ def admin_required(view_func):
 
 
 def seed_database():
-    if Profile.query.first() is None:
+    profile_row = Profile.query.first()
+    if profile_row is None:
         db.session.add(Profile(**INITIAL_PROFILE))
+    elif profile_row.bio.startswith(OLD_DEFAULT_BIO_PREFIX):
+        profile_row.name = INITIAL_PROFILE["name"]
+        profile_row.role = INITIAL_PROFILE["role"]
+        profile_row.availability = INITIAL_PROFILE["availability"]
+        profile_row.bio = INITIAL_PROFILE["bio"]
+    elif profile_row.name == "Hanita Binte Hamid":
+        profile_row.name = INITIAL_PROFILE["name"]
+
     if AssignmentProject.query.first() is None:
         for proj in INITIAL_PROJECTS:
             db.session.add(AssignmentProject(**proj))
     db.session.commit()
+
+
+def build_social_links(profile_row):
+    links = []
+    if profile_row and profile_row.github:
+        links.append(
+            {
+                "id": "github",
+                "category": "Code",
+                "title": "GitHub",
+                "url": profile_row.github,
+                "external": True,
+                "accent": "lavender",
+                "icon": "github",
+                "status": "Active",
+                "stat_label": "HANDLE",
+                "stat_value": "@HanitaAbHamid",
+                "description": "Source code, Linux scripts, Python CLI tools, and CI/CD workflows.",
+            }
+        )
+    if profile_row and profile_row.linkedin:
+        links.append(
+            {
+                "id": "linkedin",
+                "category": "Social",
+                "title": "LinkedIn",
+                "url": profile_row.linkedin,
+                "external": True,
+                "accent": "blue",
+                "icon": "linkedin",
+                "status": "Open",
+                "stat_label": "PROFILE",
+                "stat_value": "Connect",
+                "description": "Professional profile for Cloud Support, Junior DevOps, and SRE opportunities.",
+            }
+        )
+    if profile_row and profile_row.youtube:
+        links.append(
+            {
+                "id": "youtube",
+                "category": "Video",
+                "title": "YouTube",
+                "url": profile_row.youtube,
+                "external": True,
+                "accent": "pink",
+                "icon": "youtube",
+                "status": "Channel",
+                "stat_label": "CHANNEL",
+                "stat_value": "@hanita.datascience",
+                "description": "Tech demos, learning walkthroughs, and project showcases.",
+            }
+        )
+    if profile_row and profile_row.email:
+        links.append(
+            {
+                "id": "email",
+                "category": "Contact",
+                "title": "Email",
+                "url": f"mailto:{profile_row.email}",
+                "external": False,
+                "accent": "rosewater",
+                "icon": "mail",
+                "status": "Direct",
+                "stat_label": "INBOX",
+                "stat_value": profile_row.email,
+                "description": "Reach out directly about roles, collaborations, or project feedback.",
+            }
+        )
+    return links
 
 
 with app.app_context():
@@ -189,14 +337,23 @@ def home():
         flash("Please fill in your name, email, and comment before submitting.", "error")
 
     profile_row = Profile.query.first()
+    if profile_row is None:
+        seed_database()
+        profile_row = Profile.query.first()
+
     projects_list = AssignmentProject.query.order_by(AssignmentProject.id.asc()).all()
-    comments_list = Comment.query.order_by(Comment.created_at.asc(), Comment.id.asc()).all()
+    comments_list = Comment.query.order_by(Comment.created_at.desc(), Comment.id.desc()).all()
+    social_links = build_social_links(profile_row)
 
     return render_template(
         "index.html",
         profile=profile_row,
         projects=projects_list,
+        skills=CORE_SKILLS,
+        social_links=social_links,
         comments=comments_list,
+        project_accents=PROJECT_CARD_ACCENTS,
+        project_icons=PROJECT_CARD_ICONS,
         is_admin=is_admin(),
     )
 
@@ -308,6 +465,7 @@ def edit_profile():
         profile_row.bio = request.form.get("bio", profile_row.bio).strip() or profile_row.bio
         profile_row.linkedin = request.form.get("linkedin", profile_row.linkedin).strip() or profile_row.linkedin
         profile_row.github = request.form.get("github", profile_row.github).strip() or profile_row.github
+        profile_row.youtube = request.form.get("youtube", profile_row.youtube).strip() or profile_row.youtube
         profile_row.email = request.form.get("email", profile_row.email).strip() or profile_row.email
         db.session.commit()
         flash("Profile details updated.", "success")
