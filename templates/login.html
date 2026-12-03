@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin Login — {{ profile.name if profile else "Portfolio" }}</title>
+  <title>Sign In — {{ profile.name if profile else "Portfolio" }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
     <div class="header-inner">
       <div class="brand-block">
         <a href="{{ url_for('home') }}" class="site-title">{{ profile.name if profile else "Portfolio" }}</a>
-        <p class="site-subtitle">Admin authentication</p>
+        <p class="site-subtitle">Sign in to say hello or manage portfolio</p>
       </div>
       <div class="header-controls">
         <a href="{{ url_for('home') }}" class="header-admin-pill">&larr; Back to Table</a>
@@ -40,10 +40,10 @@
 
   <main class="narrow-main">
     <div class="admin-card">
-      <div class="modal-kicker" style="margin-bottom: 6px;">Admin Access</div>
-      <h1 class="about-bio-heading" style="margin-bottom: 8px;">Admin Sign In</h1>
+      <div class="modal-kicker" style="margin-bottom: 6px;">Visitor &amp; Admin Sign In</div>
+      <h1 class="about-bio-heading" style="margin-bottom: 8px;">Welcome! Please Log In</h1>
       <p style="margin: 0 0 18px; color: var(--subtext); font-size: 0.92rem;">
-        Sign in to add or edit project cards, update your About Me profile, and moderate visitor comments.
+        I'd love to know who's stopping by, and hearing from you would really make my day! Sign in below to leave a comment (or sign in as admin).
       </p>
 
       {% with messages = get_flashed_messages(with_categories=true) %}
@@ -59,15 +59,16 @@
       <form method="post">
         <input type="hidden" name="next" value="{{ next_url }}">
         <div class="form-field">
-          <label for="username">Username</label>
-          <input id="username" type="text" name="username" required autocomplete="username">
+          <label for="username">Username or Email</label>
+          <input id="username" type="text" name="username" required autocomplete="username" placeholder="your_username or email">
         </div>
         <div class="form-field">
           <label for="password">Password</label>
           <input id="password" type="password" name="password" required autocomplete="current-password">
         </div>
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Log In as Admin</button>
+          <button type="submit" class="btn btn-primary">Log In</button>
+          <a href="{{ url_for('register', next=next_url or (url_for('home') + '#comments')) }}" class="btn btn-secondary">Create Account</a>
           <a href="{{ url_for('home') }}" class="btn btn-secondary">Cancel</a>
         </div>
       </form>

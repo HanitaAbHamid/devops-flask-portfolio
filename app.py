@@ -207,8 +207,51 @@ class Comment(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    display_name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(150), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
 def is_admin():
     return bool(session.get("is_admin"))
+
+
+def get_current_user():
+    user_id = session.get("user_id")
+    if not user_id:
+        return None
+    user = db.session.get(User, user_id)
+    if user is None:
+        session.pop("user_id", None)
+    return user
+
+
+def is_logged_in():
+    return is_admin() or (get_current_user() is not None)
+
+
+def safe_next_url(target, fallback=None):
+    if target and target.startswith("/") and not target.startswith("//"):
+        return target
+    return fallback or url_for("home")
+
+
+def login_required(view_func):
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        if not is_logged_in():
+            flash(
+                "Oops! I'd love to know who's stopping by — please log in to leave a comment.",
+                "error",
+            )
+            return redirect(url_for("login", next=url_for("home") + "#comments"))
+        return view_func(*args, **kwargs)
+
+    return wrapped
 
 
 def admin_required(view_func):
@@ -314,27 +357,52 @@ with app.app_context():
     seed_database()
 
 
+def _create_comment_for_session():
+    profile_row = Profile.query.first()
+    current_user = get_current_user()
+
+    if is_admin():
+        sender_name = profile_row.name if profile_row else "Admin"
+        sender_email = profile_row.email if profile_row else "admin@portfolio.local"
+    elif current_user is not None:
+        sender_name = current_user.display_name
+        sender_email = current_user.email
+    else:
+        flash(
+            "Oops! I'd love to know who's stopping by — please log in to leave a comment.",
+            "error",
+        )
+        return redirect(url_for("login", next=url_for("home") + "#comments"))
+
+    subject = request.form.get("subject", "").strip()
+    message = request.form.get("message", "").strip()
+
+    if not message:
+        flash("Please write a comment message before submitting.", "error")
+        return redirect(url_for("home") + "#comments")
+
+    new_comment = Comment(
+        author_name=sender_name,
+        author_email=sender_email,
+        subject=subject,
+        message=message,
+    )
+    db.session.add(new_comment)
+    db.session.commit()
+    flash(f"Thank you, {sender_name}! Your comment really made my day.", "success")
+    return redirect(url_for("home") + "#comments")
+
+
 @app.route("/", methods=["GET", "POST"])
 def home():
     if request.method == "POST":
-        sender_name = request.form.get("name", "").strip()
-        sender_email = request.form.get("email", "").strip()
-        subject = request.form.get("subject", "").strip()
-        message = request.form.get("message", "").strip()
-
-        if sender_name and sender_email and message:
-            new_comment = Comment(
-                author_name=sender_name,
-                author_email=sender_email,
-                subject=subject,
-                message=message,
+        if not is_logged_in():
+            flash(
+                "Oops! I'd love to know who's stopping by — please log in to leave a comment.",
+                "error",
             )
-            db.session.add(new_comment)
-            db.session.commit()
-            flash(f"Thank you, {sender_name}! Your comment has been posted.", "success")
-            return redirect(url_for("home") + "#comments")
-
-        flash("Please fill in your name, email, and comment before submitting.", "error")
+            return redirect(url_for("login", next=url_for("home") + "#comments"))
+        return _create_comment_for_session()
 
     profile_row = Profile.query.first()
     if profile_row is None:
@@ -344,6 +412,14 @@ def home():
     projects_list = AssignmentProject.query.order_by(AssignmentProject.id.asc()).all()
     comments_list = Comment.query.order_by(Comment.created_at.desc(), Comment.id.desc()).all()
     social_links = build_social_links(profile_row)
+    current_user = get_current_user()
+    logged_in = is_admin() or (current_user is not None)
+    if is_admin():
+        current_display_name = profile_row.name if profile_row else "Admin"
+    elif current_user is not None:
+        current_display_name = current_user.display_name
+    else:
+        current_display_name = ""
 
     return render_template(
         "index.html",
@@ -355,34 +431,110 @@ def home():
         project_accents=PROJECT_CARD_ACCENTS,
         project_icons=PROJECT_CARD_ICONS,
         is_admin=is_admin(),
+        is_logged_in=logged_in,
+        current_user=current_user,
+        current_display_name=current_display_name,
     )
+
+
+@app.route("/comments/add", methods=["POST"])
+@login_required
+def add_comment():
+    return _create_comment_for_session()
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    if is_admin():
-        return redirect(url_for("home"))
+    if is_logged_in():
+        return redirect(safe_next_url(request.args.get("next")))
 
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
+        identifier = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        next_url = request.form.get("next") or url_for("home")
+        next_url = safe_next_url(request.form.get("next"))
 
-        if username == ADMIN_USERNAME and check_password_hash(ADMIN_PASSWORD_HASH, password):
+        if identifier == ADMIN_USERNAME and check_password_hash(ADMIN_PASSWORD_HASH, password):
+            session.pop("user_id", None)
             session["is_admin"] = True
-            flash("Logged in with admin rights. You can now add and edit assignments.", "success")
+            flash("Logged in as Admin. You can manage assignments and post comments.", "success")
             return redirect(next_url)
 
-        flash("Invalid admin username or password.", "error")
+        user = User.query.filter(
+            (db.func.lower(User.username) == identifier.lower())
+            | (db.func.lower(User.email) == identifier.lower())
+        ).first()
+        if user and check_password_hash(user.password_hash, password):
+            session.pop("is_admin", None)
+            session["user_id"] = user.id
+            flash(f"Welcome back, {user.display_name}! You can now leave a comment.", "success")
+            return redirect(next_url)
 
-    return render_template("login.html", profile=Profile.query.first(), next_url=request.args.get("next", ""))
+        flash("Invalid username/email or password.", "error")
+
+    return render_template(
+        "login.html",
+        profile=Profile.query.first(),
+        next_url=request.args.get("next", ""),
+    )
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if is_logged_in():
+        return redirect(safe_next_url(request.args.get("next")))
+
+    if request.method == "POST":
+        display_name = request.form.get("display_name", "").strip()
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        next_url = safe_next_url(
+            request.form.get("next"), fallback=url_for("home") + "#comments"
+        )
+
+        if not display_name or not username or not email or not password:
+            flash("Please fill in all fields to create your account.", "error")
+        elif len(password) < 6:
+            flash("Please choose a password of at least 6 characters.", "error")
+        elif password != confirm_password:
+            flash("Passwords do not match. Please try again.", "error")
+        elif username.lower() == ADMIN_USERNAME.lower() or User.query.filter(
+            db.func.lower(User.username) == username.lower()
+        ).first():
+            flash("That username is already taken. Please pick another.", "error")
+        elif User.query.filter(db.func.lower(User.email) == email).first():
+            flash("An account with that email already exists. Please log in instead.", "error")
+        else:
+            user = User(
+                username=username,
+                display_name=display_name,
+                email=email,
+                password_hash=generate_password_hash(password),
+            )
+            db.session.add(user)
+            db.session.commit()
+            session.pop("is_admin", None)
+            session["user_id"] = user.id
+            flash(
+                f"Welcome, {user.display_name}! You're logged in and ready to leave a comment.",
+                "success",
+            )
+            return redirect(next_url)
+
+    return render_template(
+        "register.html",
+        profile=Profile.query.first(),
+        next_url=request.args.get("next", url_for("home") + "#comments"),
+    )
 
 
 @app.route("/logout", methods=["POST"])
-@admin_required
+@login_required
 def logout():
     session.pop("is_admin", None)
-    flash("You have logged out of admin mode.", "success")
+    session.pop("user_id", None)
+    flash("You have logged out.", "success")
     return redirect(url_for("home"))
 
 

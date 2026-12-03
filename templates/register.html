@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-theme="mocha">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Account — {{ profile.name if profile else "Portfolio" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("portfolio-theme");
+        var resolved = "mocha";
+        if (saved === "latte" || saved === "light") {
+          resolved = "latte";
+        } else if (saved === "system" && window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          resolved = "latte";
+        }
+        document.documentElement.setAttribute("data-theme", resolved);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <canvas id="bg-swirl" class="bg-swirl" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <a href="{{ url_for('home') }}" class="site-title">{{ profile.name if profile else "Portfolio" }}</a>
+        <p class="site-subtitle">Quick sign up to leave a comment</p>
+      </div>
+      <div class="header-controls">
+        <a href="{{ url_for('login', next=next_url) }}" class="header-admin-pill">Log In</a>
+        <a href="{{ url_for('home') }}" class="header-admin-pill">&larr; Back to Table</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="narrow-main">
+    <div class="admin-card">
+      <div class="modal-kicker" style="margin-bottom: 6px;">Visitor Registration</div>
+      <h1 class="about-bio-heading" style="margin-bottom: 8px;">Create an Account</h1>
+      <p style="margin: 0 0 18px; color: var(--subtext); font-size: 0.92rem;">
+        I'd love to know who's stopping by! Create a quick account so you can post comments on my portfolio.
+      </p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list">
+            {% for category, msg in messages %}
+              <div class="flash flash-{{ category if category in ['success', 'error'] else 'success' }}">{{ msg }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <div class="form-field">
+          <label for="display_name">Your Name</label>
+          <input id="display_name" type="text" name="display_name" required autocomplete="name" placeholder="Alex Tan">
+        </div>
+        <div class="form-field">
+          <label for="reg_username">Username</label>
+          <input id="reg_username" type="text" name="username" required autocomplete="username" placeholder="alextan">
+        </div>
+        <div class="form-field">
+          <label for="reg_email">Email</label>
+          <input id="reg_email" type="email" name="email" required autocomplete="email" placeholder="alex@example.com">
+        </div>
+        <div class="form-field">
+          <label for="reg_password">Password (min 6 characters)</label>
+          <input id="reg_password" type="password" name="password" required minlength="6" autocomplete="new-password">
+        </div>
+        <div class="form-field">
+          <label for="confirm_password">Confirm Password</label>
+          <input id="confirm_password" type="password" name="confirm_password" required minlength="6" autocomplete="new-password">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Create Account &amp; Continue</button>
+          <a href="{{ url_for('login', next=next_url) }}" class="btn btn-secondary">Already Have an Account?</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='tabletop.js') }}" defer></script>
+</body>
+</html>

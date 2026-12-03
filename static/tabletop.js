@@ -413,6 +413,15 @@
     }
   }
 
+  var isLoggedIn = document.body.getAttribute("data-logged-in") === "true";
+
+  function promptLoginIfGuest(triggerEl) {
+    if (isLoggedIn) return;
+    if (typeof openModal === "function") {
+      openModal("modal-login-required", triggerEl);
+    }
+  }
+
   dockButtons.forEach(function (btn) {
     btn.addEventListener("click", function () {
       var deck = btn.getAttribute("data-deck");
@@ -425,6 +434,9 @@
         animate: true,
         scrollToComments: nextDeck === "comments",
       });
+      if (nextDeck === "comments") {
+        promptLoginIfGuest(btn);
+      }
     });
   });
 
@@ -439,6 +451,9 @@
         animate: true,
         scrollToComments: deck === "comments",
       });
+      if (deck === "comments") {
+        promptLoginIfGuest(pill);
+      }
     });
   });
 
@@ -457,6 +472,9 @@
           animate: true,
           scrollToComments: deck === "comments",
         });
+        if (deck === "comments") {
+          promptLoginIfGuest(link);
+        }
       });
     });
 
@@ -476,6 +494,8 @@
     applyDeckView("links", { animate: false });
   } else if (initialHash === "about") {
     applyDeckView("about", { animate: false });
+  } else if (initialHash === "comments") {
+    applyDeckView("comments", { animate: false, scrollToComments: true });
   } else {
     applyDeckView("all", { animate: false });
   }
