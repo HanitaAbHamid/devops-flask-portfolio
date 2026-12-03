@@ -1,0 +1,23 @@
+name: Mirror GitHub to Azure Repos
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout GitHub repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push changes to Azure Repos
+        env:
+          AZURE_REPO_URL: ${{ secrets.AZURE_REPO_URL }}
+          AZURE_DEVOPS_PAT: ${{ secrets.AZURE_DEVOPS_PAT }}
+        run: |
+          CLEAN_URL=${AZURE_REPO_URL#https://}
+          git push --prune "https://pat:${AZURE_DEVOPS_PAT}@${CLEAN_URL}" "+refs/remotes/origin/main:refs/heads/main"
