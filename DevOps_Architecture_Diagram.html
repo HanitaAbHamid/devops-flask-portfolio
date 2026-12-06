@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flask Portfolio — CI/CD Architecture Diagram</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #ffffff;
+      color: #1e293b;
+      margin: 0 auto;
+      padding: 16px;
+      max-width: 1060px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 { margin: 0; font-size: 17pt; }
+    .header p { margin: 3px 0 0 0; font-size: 9.5pt; color: #dbeafe; }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 9pt;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .phases {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: stretch;
+    }
+    .phase {
+      border-radius: 10px;
+      padding: 10px;
+      border: 2px dashed;
+      display: flex;
+      flex-direction: column;
+    }
+    .phase-src { flex: 1.1; background: #faf5ff; border-color: #a855f7; }
+    .phase-ci  { flex: 2.2; background: #fffbeb; border-color: #f59e0b; }
+    .phase-cd  { flex: 2.2; background: #f0fdf4; border-color: #22c55e; }
+
+    .phase-title {
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      text-align: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #ffffff;
+    }
+    .t-src { background: #9333ea; }
+    .t-ci  { background: #d97706; }
+    .t-cd  { background: #16a34a; }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+    .box {
+      flex: 1;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 2px solid;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .box h3 { margin: 0 0 4px 0; font-size: 9.8pt; }
+    .box p  { margin: 0; font-size: 8.2pt; line-height: 1.3; color: #334155; }
+    .arrow { font-size: 15pt; font-weight: bold; color: #64748b; }
+
+    .b-purple { border-color: #9333ea; }
+    .b-amber  { border-color: #d97706; }
+    .b-blue   { border-color: #2563eb; }
+    .b-sky    { border-color: #0284c7; }
+    .b-green  { border-color: #16a34a; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .card {
+      border-radius: 8px;
+      padding: 10px 14px;
+      border-left: 5px solid;
+      background: #f8fafc;
+    }
+    .card h4 { margin: 0 0 4px 0; font-size: 10pt; color: #0f172a; }
+    .card p  { margin: 0; font-size: 8.6pt; color: #334155; line-height: 1.38; }
+    .c-ci { border-color: #d97706; }
+    .c-cd { border-color: #16a34a; }
+    .c-sec { border-color: #0284c7; }
+    .c-src { border-color: #9333ea; }
+    code {
+      background: #e2e8f0;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: Consolas, monospace;
+      font-size: 8.2pt;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>Flask Portfolio — CI/CD Architecture</h1>
+      <p>Automated Continuous Integration (CI) &amp; Continuous Deployment (CD) on Azure</p>
+    </div>
+    <div class="badge">GitHub &rarr; Azure Pipelines &rarr; ACR &rarr; Web App</div>
+  </div>
+
+  <div class="phases">
+    <div class="phase phase-src">
+      <div class="phase-title t-src">Source Control</div>
+      <div class="row">
+        <div class="box b-purple">
+          <h3>GitHub</h3>
+          <p><code>git push</code> to <code>main</code><br/>triggers pipeline</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase phase-ci">
+      <div class="phase-title t-ci">CI — Continuous Integration</div>
+      <div class="row">
+        <div class="box b-amber">
+          <h3>1. Run Tests</h3>
+          <p>Python 3.12<br/><code>pytest</code></p>
+        </div>
+        <div class="arrow">&rarr;</div>
+        <div class="box b-blue">
+          <h3>2. Build &amp; Push</h3>
+          <p>Docker + Gunicorn<br/>to ACR</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase phase-cd">
+      <div class="phase-title t-cd">CD — Continuous Deployment</div>
+      <div class="row">
+        <div class="box b-sky">
+          <h3>3. Azure ACR</h3>
+          <p><code>myuniqueregistry2026</code><br/>Image stored</p>
+        </div>
+        <div class="arrow">&rarr;</div>
+        <div class="box b-green">
+          <h3>4. Azure Web App</h3>
+          <p><code>hanita</code> (Linux)<br/>Live on Port <code>8000</code></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card c-src">
+      <h4>Source Control (GitHub)</h4>
+      <p>Stores your Flask app, <code>Dockerfile</code>, <code>requirements.txt</code>, and <code>azure-pipelines.yml</code>. Every push to <code>main</code> automatically starts the CI/CD pipeline.</p>
+    </div>
+    <div class="card c-ci">
+      <h4>CI — Continuous Integration (Test &amp; Build)</h4>
+      <p>Runs <code>pytest</code> on every commit. If tests pass, Docker packages the app with <strong>Gunicorn</strong> and pushes the versioned image to Azure Container Registry.</p>
+    </div>
+    <div class="card c-cd">
+      <h4>CD — Continuous Deployment (Release)</h4>
+      <p>Automatically deploys the tested container image from ACR to the <code>production</code> environment on Azure Web App (<code>hanita</code>) with zero manual steps.</p>
+    </div>
+    <div class="card c-sec">
+      <h4>Security &amp; Networking</h4>
+      <p><code>hanita</code> pulls images using <strong>Managed Identity</strong> (<code>AcrPull</code> role—no passwords) and serves traffic over HTTPS via <code>WEBSITES_PORT=8000</code>.</p>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flask Portfolio — Azure DevOps &amp; Container Deployment Guide</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1f2937;
+      line-height: 1.55;
+      margin: 0;
+      padding: 0;
+      font-size: 11pt;
+    }
+    .cover {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 42px 36px;
+      border-radius: 10px;
+      margin-bottom: 28px;
+    }
+    .cover h1 {
+      margin: 0 0 10px 0;
+      font-size: 24pt;
+      font-weight: 700;
+    }
+    .cover p {
+      margin: 4px 0;
+      color: #dbeafe;
+      font-size: 11.5pt;
+    }
+    .meta {
+      margin-top: 18px;
+      font-size: 9.5pt;
+      color: #93c5fd;
+    }
+    h2 {
+      color: #1e3a8a;
+      border-bottom: 2px solid #dbeafe;
+      padding-bottom: 6px;
+      margin-top: 26px;
+      margin-bottom: 12px;
+      font-size: 15pt;
+      page-break-after: avoid;
+    }
+    h3 {
+      color: #0f172a;
+      margin-top: 16px;
+      margin-bottom: 6px;
+      font-size: 12pt;
+      page-break-after: avoid;
+    }
+    ol, ul {
+      padding-left: 22px;
+      margin: 8px 0 12px 0;
+    }
+    li { margin-bottom: 6px; }
+    code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9.5pt;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+      line-height: 1.45;
+      page-break-inside: avoid;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 10px 14px;
+      border-radius: 4px;
+      margin: 12px 0;
+      page-break-inside: avoid;
+    }
+    .screenshot {
+      margin: 12px 0 18px 0;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .screenshot img {
+      max-width: 100%;
+      max-height: 320px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .caption {
+      font-size: 9pt;
+      color: #64748b;
+      margin-top: 5px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cover">
+    <h1>Flask Portfolio — End-to-End Azure DevOps Guide</h1>
+    <p>Step-by-step deployment using GitHub, Azure DevOps Pipelines, Docker, Azure Container Registry (ACR), and Azure App Service.</p>
+    <div class="meta">Author: Hanita Binte Ab Hamid &nbsp;|&nbsp; Stack: Python 3.12, Flask, Gunicorn, Docker, Azure DevOps</div>
+  </div>
+
+  <h2>Overview</h2>
+  <p>This guide walks through taking a Python Flask application from source code to a live, automated production deployment on Azure:</p>
+  <ul>
+    <li><strong>Source Control:</strong> GitHub (<code>HanitaAbHamid/devops-flask-portfolio</code>)</li>
+    <li><strong>CI/CD:</strong> Azure DevOps Pipelines (<code>Run Tests</code> &rarr; <code>Build &amp; Push Image</code> &rarr; <code>Deploy to Azure Web App</code>)</li>
+    <li><strong>Container Registry:</strong> Azure Container Registry (<code>myuniqueregistry2026.azurecr.io</code>)</li>
+    <li><strong>Hosting:</strong> Azure Web App for Containers (Linux, Gunicorn on port <code>8000</code>)</li>
+  </ul>
+
+  <h2>Step 1: Prepare Application &amp; Container Files</h2>
+  <p>Ensure your repository includes a production WSGI server (<code>gunicorn</code>) in <code>requirements.txt</code> and a <code>Dockerfile</code> exposing port <code>8000</code>:</p>
+  <pre><code># requirements.txt
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+gunicorn==23.0.0
+pytest==8.3.3
+Werkzeug</code></pre>
+  <pre><code># Dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8000
+CMD ["gunicorn", "--bind=0.0.0.0:8000", "--workers=2", "app:app"]</code></pre>
+
+  <h2>Step 2: Create Azure DevOps Project &amp; Connect GitHub</h2>
+  <ol>
+    <li>Go to <code>dev.azure.com/&lt;your-organization&gt;</code> and create a new project (e.g., <code>Portfolio_test</code>).</li>
+    <li>In the left sidebar, click <strong>Pipelines &rarr; Create Pipeline</strong>.</li>
+    <li>Select <strong>GitHub</strong>, authorize your account, and choose your repository.</li>
+    <li>Select <strong>Existing Azure Pipelines YAML file</strong> (<code>/azure-pipelines.yml</code> on <code>main</code>) and save it.</li>
+  </ol>
+  <div class="screenshot">
+    <img src="file:///C:/Users/hanit/.gemini/antigravity/brain/a5d0c73a-80b9-42d7-af91-774b0666ae66/.user_uploaded/media_1796535510742_0815c66e.png" alt="Create Azure DevOps Project" />
+    <div class="caption">Figure 1: Creating a new Azure DevOps project (Portfolio_test).</div>
+  </div>
+  <div class="screenshot">
+    <img src="file:///C:/Users/hanit/.gemini/antigravity/brain/a5d0c73a-80b9-42d7-af91-774b0666ae66/.user_uploaded/media_1796535520759_8ca4561c.png" alt="Azure DevOps Project Dashboard" />
+    <div class="caption">Figure 2: Azure DevOps project dashboard.</div>
+  </div>
+
+  <h2>Step 3: Create Azure Container Registry (ACR)</h2>
+  <ol>
+    <li>In the Azure Portal, search for <strong>Container registries</strong> (under <em>Services</em>) and click <strong>+ Create</strong>.</li>
+    <li>Select your <strong>Subscription</strong>, create a new <strong>Resource group</strong> (<code>portfolio_test_rg</code>), enter a unique <strong>Registry name</strong> (<code>myuniqueregistry2026</code>), and choose a <strong>Location</strong> (e.g., <code>West US 2</code>).</li>
+    <li>Click <strong>Review + create &rarr; Create</strong>.</li>
+  </ol>
+  <div class="screenshot">
+    <img src="file:///C:/Users/hanit/.gemini/antigravity/brain/a5d0c73a-80b9-42d7-af91-774b0666ae66/.user_uploaded/media_1796537347842_b05b1ac5.png" alt="Container Registries" />
+    <div class="caption">Figure 3: Azure Container registries page.</div>
+  </div>
+  <div class="screenshot">
+    <img src="file:///C:/Users/hanit/.gemini/antigravity/brain/a5d0c73a-80b9-42d7-af91-774b0666ae66/.user_uploaded/media_1796537931849_4b71c7a7.png" alt="ACR Deployment Complete" />
+    <div class="caption">Figure 4: Azure Container Registry deployment complete.</div>
+  </div>
+
+  <h2>Step 4: Create Linux Container Web App</h2>
+  <ol>
+    <li>In the Azure Portal, search for <strong>Web App</strong> and click <strong>+ Create</strong>.</li>
+    <li>Set <strong>Resource Group</strong> to <code>portfolio_test_rg</code>, <strong>Name</strong> to <code>hanita</code>, <strong>Publish</strong> to <strong>Container</strong>, and <strong>Operating System</strong> to <strong>Linux</strong>.</li>
+    <li>Select a pricing plan (e.g., <strong>Basic B1</strong>) and click <strong>Review + create &rarr; Create</strong>.</li>
+  </ol>
+  <div class="screenshot">
+    <img src="file:///C:/Users/hanit/.gemini/antigravity/brain/a5d0c73a-80b9-42d7-af91-774b0666ae66/.user_uploaded/media_1796538241525_106cd3cd.png" alt="Web App Deployment Complete" />
+    <div class="caption">Figure 5: Azure Web App deployment complete.</div>
+  </div>
+
+  <h2>Step 5: Connect Web App to ACR (Managed Identity &amp; Port)</h2>
+  <ol>
+    <li>Open your Web App &rarr; <strong>Settings &rarr; Identity</strong> &rarr; set <strong>Status</strong> to <strong>On</strong> &rarr; click <strong>Save</strong>.</li>
+    <li>Click <strong>Azure role assignments &rarr; + Add role assignment</strong> &rarr; <strong>Scope:</strong> <code>Resource group</code> (<code>portfolio_test_rg</code>) &rarr; <strong>Role:</strong> <code>AcrPull</code> &rarr; <strong>Save</strong>.</li>
+    <li>Open <strong>Azure Cloud Shell</strong> (<code>&gt;_</code> icon at the top of the portal) and enable Managed Identity ACR pull:
+      <pre><code>az webapp config set --resource-group portfolio_test_rg --name hanita --generic-configurations '{"acrUseManagedIdentityCreds": true}'</code></pre>
+    </li>
+    <li>Go to <strong>Settings &rarr; Environment variables &rarr; + Add</strong>, set <code>WEBSITES_PORT</code> = <code>8000</code>, and click <strong>Apply</strong>.</li>
+  </ol>
+  <div class="screenshot">
+    <img src="file:///C:/Users/hanit/.gemini/antigravity/brain/a5d0c73a-80b9-42d7-af91-774b0666ae66/.user_uploaded/media_1796532308475_cd59b711.png" alt="Managed Identity Enabled" />
+    <div class="caption">Figure 6: System-assigned Managed Identity enabled on the Web App.</div>
+  </div>
+
+  <h2>Step 6: Configure Azure DevOps Service Connections &amp; Environment</h2>
+  <ol>
+    <li>In Azure DevOps, go to <strong>Project settings &rarr; Pipelines &rarr; Service connections &rarr; New service connection</strong>.</li>
+    <li>Create <strong>Azure Resource Manager</strong> (Workload Identity federation automatic) for <code>portfolio_test_rg</code>, named <code>azure-arm-hanita</code>. Check <strong>Grant access permission to all pipelines</strong>.</li>
+    <li>Create <strong>Docker Registry &rarr; Azure Container Registry</strong> for <code>myuniqueregistry2026</code>, named <code>acr-myuniqueregistry2026</code>. Check <strong>Grant access permission to all pipelines</strong>.</li>
+    <li>Go to <strong>Pipelines &rarr; Environments &rarr; Create environment</strong>, name it <code>production</code> (Resource: <strong>None</strong>), and click <strong>Create</strong>.</li>
+  </ol>
+  <div class="screenshot">
+    <img src="file:///C:/Users/hanit/.gemini/antigravity/brain/a5d0c73a-80b9-42d7-af91-774b0666ae66/.user_uploaded/media_1796532009834_d095c0f0.png" alt="Service Connections" />
+    <div class="caption">Figure 7: Configured Service Connections in Azure DevOps.</div>
+  </div>
+
+  <h2>Step 7: Run the CI/CD Pipeline &amp; Verify</h2>
+  <p>Push to <code>main</code> (or click <strong>Run pipeline</strong> in Azure DevOps). All three stages—<strong>Run Tests</strong>, <strong>Build &amp; Push Image</strong>, and <strong>Deploy to Azure Web App</strong>—will execute automatically.</p>
+  <div class="screenshot">
+    <img src="file:///C:/Users/hanit/.gemini/antigravity/brain/a5d0c73a-80b9-42d7-af91-774b0666ae66/.user_uploaded/media_1796533197609_4c0f1695.png" alt="Pipeline Succeeded" />
+    <div class="caption">Figure 8: All three CI/CD stages passing in Azure DevOps.</div>
+  </div>
+  <div class="callout">
+    <strong>Live Verification:</strong> Open your Web App's default domain from the Azure Portal <strong>Overview</strong> page (e.g., <code>https://hanita-crhqd3gcebhbccap.westus3-01.azurewebsites.net</code>) to confirm the app is live.
+  </div>
+
+</body>
+</html>
