@@ -6,6 +6,7 @@ from flask import (
     flash,
     redirect,
     render_template,
+    render_template_string,
     request,
     session,
     url_for,
@@ -645,9 +646,112 @@ def delete_comment(comment_id):
     flash("Comment deleted.", "success")
     return redirect(url_for("home") + "#comments")
 
+@app.route("/cost-optimizer")
+def cost_optimizer():
+    sample_scenarios = {
+        "production": {
+            "subscription": "Azure-Prod-Enterprise-01",
+            "monthly_spend": 1420.50,
+            "potential_savings": 385.00,
+            "savings_percent": 27.1,
+            "resources": [
+                {
+                    "name": "vm-analytics-batch-02",
+                    "type": "Virtual Machine (Standard_D4s_v3)",
+                    "resource_group": "rg-data-prod",
+                    "issue": "Average CPU < 4% over 30 days",
+                    "recommendation": "Rightsize to Standard_D2s_v3",
+                    "monthly_cost": 140.16,
+                    "est_savings": 70.08,
+                    "severity": "High",
+                    "tagged": True,
+                },
+                {
+                    "name": "disk-legacy-backup-01",
+                    "type": "Managed Disk (Premium SSD 512GB)",
+                    "resource_group": "rg-storage-archive",
+                    "issue": "Unattached disk (orphaned 45 days)",
+                    "recommendation": "Snapshot to Blob Archive & delete disk",
+                    "monthly_cost": 76.80,
+                    "est_savings": 76.80,
+                    "severity": "High",
+                    "tagged": False,
+                },
+                {
+                    "name": "pip-staging-gateway-old",
+                    "type": "Public IP Address (Static)",
+                    "resource_group": "rg-network-shared",
+                    "issue": "Unassociated static IPv4 address",
+                    "recommendation": "Release unused Public IP",
+                    "monthly_cost": 3.65,
+                    "est_savings": 3.65,
+                    "severity": "Low",
+                    "tagged": False,
+                },
+                {
+                    "name": "sql-reporting-db-01",
+                    "type": "Azure SQL Database (S3 100 DTU)",
+                    "resource_group": "rg-finance-prod",
+                    "issue": "Peak DTU utilization < 18%",
+                    "recommendation": "Scale down to S1 (20 DTU)",
+                    "monthly_cost": 150.00,
+                    "est_savings": 120.00,
+                    "severity": "Medium",
+                    "tagged": True,
+                },
+                {
+                    "name": "vm-dev-sandbox-04",
+                    "type": "Virtual Machine (Standard_B2ms)",
+                    "resource_group": "rg-dev-sandbox",
+                    "issue": "Running 24/7 outside business hours",
+                    "recommendation": "Enable 7 PM–7 AM auto-shutdown schedule",
+                    "monthly_cost": 163.53,
+                    "est_savings": 114.47,
+                    "severity": "Medium",
+                    "tagged": False,
+                },
+            ],
+        },
+        "devtest": {
+            "subscription": "Azure-DevTest-Sandbox-02",
+            "monthly_spend": 410.00,
+            "potential_savings": 198.50,
+            "savings_percent": 48.4,
+            "resources": [
+                {
+                    "name": "aks-nodepool-test-01",
+                    "type": "AKS Cluster (2x Standard_D2s_v3)",
+                    "resource_group": "rg-k8s-lab",
+                    "issue": "Cluster idle overnight & weekends",
+                    "recommendation": "Stop cluster during non-working hours",
+                    "monthly_cost": 140.16,
+                    "est_savings": 98.11,
+                    "severity": "High",
+                    "tagged": True,
+                },
+                {
+                    "name": "appservice-plan-staging",
+                    "type": "App Service Plan (P1v3)",
+                    "resource_group": "rg-web-staging",
+                    "issue": "Overprovisioned for low staging traffic",
+                    "recommendation": "Downgrade to Basic B1 tier",
+                    "monthly_cost": 113.88,
+                    "est_savings": 100.39,
+                    "severity": "High",
+                    "tagged": False,
+                },
+            ],
+        },
+    }
 
+    env = request.args.get("env", "production")
+    if env not in sample_scenarios:
+        env = "production"
+
+    data = sample_scenarios[env]
+    return render_template("cost_optimizer.html", data=data, current_env=env)
 # if __name__ == "__main__":
     # app.run(debug=True, port=8000)
-    
+        
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000, debug=False)# CI/CD test - Hani
