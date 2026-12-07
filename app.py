@@ -105,6 +105,23 @@ INITIAL_PROJECTS = [
         ),
         "repo_url": "https://github.com/HanitaAbHamid/devops-cpu-burst-monitor-hanita",
     },
+    {
+        "tab_label": "FinOps & Azure",
+        "title": "Cloud Environment Cost Optimizer",
+        "tag": "Cloud Governance & After-Hours Cost Audit",
+        "description": (
+            "Automated Python FinOps audit utility that scans cloud environments for idle Dev and Test "
+            "compute instances running after hours, flagging underutilized servers and calculating "
+            "daily and monthly SGD cost savings."
+        ),
+        "tech_stack": "Python 3, Flask, FinOps Governance, Docker, Azure App Service",
+        "highlights": (
+            "Audits cloud server inventories to detect active Dev/Test instances running outside business hours.\n"
+            "Flags idle compute resources for automated shutdown and computes real-time SGD daily and monthly savings.\n"
+            "Integrated live into this portfolio with a health endpoint and CI/CD deployment pipeline."
+        ),
+        "repo_url": "/cost-optimizer",
+    },
 ]
 
 CORE_SKILLS = [
@@ -170,8 +187,98 @@ CORE_SKILLS = [
     },
 ]
 
-PROJECT_CARD_ACCENTS = ["mauve", "lavender", "sapphire", "pink", "teal", "green"]
+PROJECT_CARD_ACCENTS = ["mauve", "lavender", "sapphire", "teal", "pink", "green"]
 PROJECT_CARD_ICONS = ["rocket", "network", "code", "layers", "server", "book"]
+
+CLOUD_SERVERS = [
+    {"name": "production-db-01", "env": "Prod", "status": "running"},
+    {"name": "development-web-app", "env": "Dev", "status": "running"},
+    {"name": "testing-api-service", "env": "Test", "status": "running"},
+    {"name": "staging-analytics", "env": "Staging", "status": "stopped"},
+    {"name": "dev-sandbox-hanita", "env": "Dev", "status": "running"},
+]
+
+COST_OPTIMIZER_HTML = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cloud Cost Optimizer — Hanita Ab Hamid</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 40px 16px; margin: 0; }
+        .container { max-width: 760px; margin: auto; background: #1e293b; padding: 28px; border-radius: 12px; border: 1px solid #334155; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .back-link { color: #38bdf8; text-decoration: none; font-size: 0.95rem; }
+        .badge { background: rgba(52, 211, 153, 0.15); color: #34d399; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+        h2 { margin: 0 0 8px 0; }
+        .subtitle { color: #94a3b8; font-size: 0.95rem; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        th, td { padding: 12px 10px; border-bottom: 1px solid #334155; text-align: left; }
+        th { color: #94a3b8; font-size: 0.82rem; text-transform: uppercase; }
+        .alert { color: #f87171; font-weight: bold; }
+        .safe { color: #34d399; }
+        .summary { margin-top: 24px; padding: 18px; background: #0f172a; border-radius: 8px; border: 1px solid #334155; }
+        .summary p { margin: 6px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <a href="/" class="back-link">← Back to Portfolio</a>
+            <span class="badge">Python FinOps Audit Engine</span>
+        </div>
+        <h2>Cloud Environment Cost Audit</h2>
+        <p class="subtitle">Automated after-hours governance scan detecting running Dev/Test compute instances to eliminate idle cloud spend.</p>
+        <table>
+            <tr><th>Server Name</th><th>Env</th><th>Status</th><th>Audit Action</th></tr>
+            {% for s in audit.results %}
+            <tr>
+                <td><strong>{{ s.name }}</strong></td>
+                <td>{{ s.env }}</td>
+                <td>{{ s.status }}</td>
+                <td class="{{ 'alert' if s.flagged else 'safe' }}">{{ s.action }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div class="summary">
+            <p><strong>Total servers flagged for stopping:</strong> {{ audit.servers_to_stop }}</p>
+            <p><strong>Estimated daily cost savings:</strong> ${{ audit.daily_savings_sgd }} SGD / day</p>
+            <p><strong>Projected monthly savings (30 days):</strong> ${{ audit.monthly_savings_sgd }} SGD / month</p>
+        </div>
+    </div>
+</body>
+</html>
+"""
+
+
+def run_cost_audit():
+    results = []
+    servers_to_stop = 0
+    for server in CLOUD_SERVERS:
+        if server["env"] in ("Dev", "Test") and server["status"] == "running":
+            servers_to_stop += 1
+            results.append(
+                {
+                    **server,
+                    "action": "ALERT - Flagged to STOP (after hours)",
+                    "flagged": True,
+                }
+            )
+        else:
+            results.append(
+                {
+                    **server,
+                    "action": "SAFE - No modifications needed",
+                    "flagged": False,
+                }
+            )
+    return {
+        "results": results,
+        "servers_to_stop": servers_to_stop,
+        "daily_savings_sgd": servers_to_stop * 10,
+        "monthly_savings_sgd": servers_to_stop * 10 * 30,
+    }
 
 
 class Profile(db.Model):
@@ -281,6 +388,9 @@ def seed_database():
     if AssignmentProject.query.first() is None:
         for proj in INITIAL_PROJECTS:
             db.session.add(AssignmentProject(**proj))
+    elif not AssignmentProject.query.filter_by(repo_url="/cost-optimizer").first():
+        db.session.add(AssignmentProject(**INITIAL_PROJECTS[-1]))
+
     db.session.commit()
 
 
@@ -436,6 +546,11 @@ def home():
         current_user=current_user,
         current_display_name=current_display_name,
     )
+
+
+@app.route("/cost-optimizer")
+def cost_optimizer():
+    return render_template_string(COST_OPTIMIZER_HTML, audit=run_cost_audit())
 
 
 @app.route("/comments/add", methods=["POST"])
@@ -646,112 +761,6 @@ def delete_comment(comment_id):
     flash("Comment deleted.", "success")
     return redirect(url_for("home") + "#comments")
 
-@app.route("/cost-optimizer")
-def cost_optimizer():
-    sample_scenarios = {
-        "production": {
-            "subscription": "Azure-Prod-Enterprise-01",
-            "monthly_spend": 1420.50,
-            "potential_savings": 385.00,
-            "savings_percent": 27.1,
-            "resources": [
-                {
-                    "name": "vm-analytics-batch-02",
-                    "type": "Virtual Machine (Standard_D4s_v3)",
-                    "resource_group": "rg-data-prod",
-                    "issue": "Average CPU < 4% over 30 days",
-                    "recommendation": "Rightsize to Standard_D2s_v3",
-                    "monthly_cost": 140.16,
-                    "est_savings": 70.08,
-                    "severity": "High",
-                    "tagged": True,
-                },
-                {
-                    "name": "disk-legacy-backup-01",
-                    "type": "Managed Disk (Premium SSD 512GB)",
-                    "resource_group": "rg-storage-archive",
-                    "issue": "Unattached disk (orphaned 45 days)",
-                    "recommendation": "Snapshot to Blob Archive & delete disk",
-                    "monthly_cost": 76.80,
-                    "est_savings": 76.80,
-                    "severity": "High",
-                    "tagged": False,
-                },
-                {
-                    "name": "pip-staging-gateway-old",
-                    "type": "Public IP Address (Static)",
-                    "resource_group": "rg-network-shared",
-                    "issue": "Unassociated static IPv4 address",
-                    "recommendation": "Release unused Public IP",
-                    "monthly_cost": 3.65,
-                    "est_savings": 3.65,
-                    "severity": "Low",
-                    "tagged": False,
-                },
-                {
-                    "name": "sql-reporting-db-01",
-                    "type": "Azure SQL Database (S3 100 DTU)",
-                    "resource_group": "rg-finance-prod",
-                    "issue": "Peak DTU utilization < 18%",
-                    "recommendation": "Scale down to S1 (20 DTU)",
-                    "monthly_cost": 150.00,
-                    "est_savings": 120.00,
-                    "severity": "Medium",
-                    "tagged": True,
-                },
-                {
-                    "name": "vm-dev-sandbox-04",
-                    "type": "Virtual Machine (Standard_B2ms)",
-                    "resource_group": "rg-dev-sandbox",
-                    "issue": "Running 24/7 outside business hours",
-                    "recommendation": "Enable 7 PM–7 AM auto-shutdown schedule",
-                    "monthly_cost": 163.53,
-                    "est_savings": 114.47,
-                    "severity": "Medium",
-                    "tagged": False,
-                },
-            ],
-        },
-        "devtest": {
-            "subscription": "Azure-DevTest-Sandbox-02",
-            "monthly_spend": 410.00,
-            "potential_savings": 198.50,
-            "savings_percent": 48.4,
-            "resources": [
-                {
-                    "name": "aks-nodepool-test-01",
-                    "type": "AKS Cluster (2x Standard_D2s_v3)",
-                    "resource_group": "rg-k8s-lab",
-                    "issue": "Cluster idle overnight & weekends",
-                    "recommendation": "Stop cluster during non-working hours",
-                    "monthly_cost": 140.16,
-                    "est_savings": 98.11,
-                    "severity": "High",
-                    "tagged": True,
-                },
-                {
-                    "name": "appservice-plan-staging",
-                    "type": "App Service Plan (P1v3)",
-                    "resource_group": "rg-web-staging",
-                    "issue": "Overprovisioned for low staging traffic",
-                    "recommendation": "Downgrade to Basic B1 tier",
-                    "monthly_cost": 113.88,
-                    "est_savings": 100.39,
-                    "severity": "High",
-                    "tagged": False,
-                },
-            ],
-        },
-    }
 
-    env = request.args.get("env", "production")
-    if env not in sample_scenarios:
-        env = "production"
-
-    data = sample_scenarios[env]
-    return render_template("cost_optimizer.html", data=data, current_env=env)
-# if __name__ == "__main__":
-    # app.run(debug=True, port=8000)
-        
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8000, debug=False)# CI/CD test - Hani
+    app.run(host="0.0.0.0", port=8000, debug=False)
