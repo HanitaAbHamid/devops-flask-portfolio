@@ -1,6 +1,7 @@
 # Flask Portfolio — Docker & Azure DevOps CI/CD
 
 A Python Flask + SQLAlchemy portfolio web application containerized with Docker + Gunicorn and deployed automatically to Azure App Service via Azure DevOps Pipelines.
+**Live Portfolio:** [https://profile.hanita.sg/](https://profile.hanita.sg/)
 
 ---
 
