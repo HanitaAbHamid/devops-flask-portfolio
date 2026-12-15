@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hanita-portfolio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hanita-portfolio
+  template:
+    metadata:
+      labels:
+        app: hanita-portfolio
+    spec:
+      containers:
+        - name: hanita-portfolio
+          image: acrhanitaportfolio2026.azurecr.io/hanita-portfolio:latest
+          ports:
+            - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hanita-portfolio-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: hanita-portfolio
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
