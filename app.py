@@ -31,21 +31,24 @@ ADMIN_PASSWORD_HASH = generate_password_hash(
 
 db = SQLAlchemy(app)
 
-OLD_DEFAULT_BIO_PREFIX = "Results-driven IT Operations & Support specialist"
+OLD_DEFAULT_BIO_PREFIXES = (
+    "Results-driven IT Operations & Support specialist",
+    "Hi, I'm Hanita! A Cloud Support and DevOps student",
+)
 
 INITIAL_PROFILE = {
     "name": "Hanita Binte Ab Hamid",
-    "role": "Cloud Support & DevOps Student · Linux, Python & CI/CD",
-    "location": "Singapore (Open to Hybrid / Remote Roles)",
-    "availability": "Open to Cloud Support, Junior DevOps & Site Reliability Roles after February 2027",
+    "role": "Cloud Support & Junior DevOps Engineer · Linux, Azure, Python & CI/CD",
+    "location": "Singapore (Open to Remote & Hybrid Roles)",
+    "availability": "Available for Junior DevOps, Cloud Support & Site Reliability Roles (Remote / Hybrid)",
     "bio": (
-        "Hi, I'm Hanita! A Cloud Support and DevOps student in Singapore, training through the "
-        "Generation programme at Temasek Polytechnic. I started from zero in Linux and worked my "
-        "way through it step by step, building real projects along the way: a network scanner with "
-        "a web dashboard, Python automation tools, and a full deployment with CI/CD. I enjoy "
-        "solving problems, keeping systems running smoothly, and learning by doing. I'm looking "
-        "for Cloud Support, Junior DevOps or Site Reliability roles after February 2027, and I'm "
-        "open to hybrid or remote work."
+        "Hi, I'm Hanita — a Cloud Support and Junior DevOps Engineer based in Singapore with "
+        "18+ years of ICT and operations experience. Most recently an IT & Operations Support "
+        "Executive at London School of Business & Finance (LSBF), I bring hands-on expertise in "
+        "Microsoft 365, Entra ID / SSO, Power Automate workflows, ITIL service operations, and "
+        "operational reporting. I build and automate infrastructure using Ubuntu Linux, Python, "
+        "Docker, Terraform, GitHub Actions, and Microsoft Azure — focused on keeping systems "
+        "reliable, secure, and cost-efficient. Open to remote and hybrid opportunities."
     ),
     "linkedin": "https://www.linkedin.com/feed/foryou/",
     "github": "https://github.com/HanitaAbHamid",
@@ -55,9 +58,9 @@ INITIAL_PROFILE = {
 
 INITIAL_PROJECTS = [
     {
-        "tab_label": "Capstone Project",
-        "title": "SkillPulse SG — Singapore Job-Matching Platform",
-        "tag": "Group Capstone Project · Cloud & DevOps",
+        "tab_label": "Cloud & CI/CD",
+        "title": "SkillPulse SG — Cloud-Native Job-Matching Platform",
+        "tag": "Cloud Architecture & CI/CD",
         "description": (
             "Full-stack web application tailored for the Singapore employment ecosystem featuring "
             "multi-role authentication, role-based access control, and automated job-matching alerts. "
@@ -72,9 +75,9 @@ INITIAL_PROJECTS = [
         "repo_url": "https://hanitaabhamid.github.io/skillpulse-singpass/",
     },
     {
-        "tab_label": "Assignment 1",
-        "title": "Automated Linux Network Discovery Tool",
-        "tag": "Assignment 1 · Linux Administration & Scripting",
+        "tab_label": "Linux & Security",
+        "title": "Automated Linux Network Discovery & Telemetry",
+        "tag": "Linux Administration & Security Automation",
         "description": (
             "Automated network scanning and security auditing utility built on Ubuntu Linux. "
             "Scheduled background jobs scan local subnets for active hosts and open ports, publishing "
@@ -89,9 +92,9 @@ INITIAL_PROJECTS = [
         "repo_url": "https://github.com/HanitaAbHamid/network_scan",
     },
     {
-        "tab_label": "Assignment 2",
-        "title": "Python Sliding-Window & Telemetry CLI Analyzer",
-        "tag": "Assignment 2 · Python Strings, Exceptions & Linux CLI",
+        "tab_label": "Python & CLI",
+        "title": "Python Sliding-Window & CPU Burst Analyzer",
+        "tag": "Python CLI & Telemetry Engineering",
         "description": (
             "Executable Linux command-line utility built in Python to compute maximum contiguous series "
             "products and sliding-window telemetry bursts. Implements strict defensive input validation, "
@@ -108,7 +111,7 @@ INITIAL_PROJECTS = [
     {
         "tab_label": "FinOps & Azure",
         "title": "Cloud Environment Cost Optimizer",
-        "tag": "Cloud Governance & After-Hours Cost Audit",
+        "tag": "Azure FinOps & After-Hours Governance",
         "description": (
             "Automated Python FinOps audit utility that scans cloud environments for idle Dev and Test "
             "compute instances running after hours, flagging underutilized servers and calculating "
@@ -122,6 +125,23 @@ INITIAL_PROJECTS = [
         ),
         "repo_url": "/cost-optimizer",
     },
+    {
+        "tab_label": "Incident & Ticketing",
+        "title": "DevOps Incident & Ticket Triage Console",
+        "tag": "ITIL Operations, SLA Tracking & Automation",
+        "description": (
+            "Live operational ticketing and incident triage dashboard simulating daily DevOps and "
+            "Cloud Support workflows — categorizing P1/P2/P3 alerts, tracking SLA compliance, and "
+            "mapping incidents to automated runbooks."
+        ),
+        "tech_stack": "Python 3, Flask, ITIL Service Operations, SLA Monitoring, Runbook Automation",
+        "highlights": (
+            "Triages daily infrastructure, CI/CD, and identity/access tickets by severity and SLA window.\n"
+            "Maps recurring incidents (disk usage, pipeline failures, Entra ID/SSO lockouts) to standard runbooks.\n"
+            "Built on real-world Level 1/2 IT operations and ITIL Foundation experience."
+        ),
+        "repo_url": "/ticket-triage",
+    },
 ]
 
 CORE_SKILLS = [
@@ -132,12 +152,12 @@ CORE_SKILLS = [
         "summary": "Provisioning cloud resources and packaging applications for reliable, repeatable deployments.",
         "accent": "teal",
         "icon": "cloud",
-        "focus": "Cloud & Containers",
+        "focus": "Azure & Containers",
         "tags": ["Microsoft Azure", "Terraform", "Docker", "Azure Container Registry"],
         "highlights": [
             "Containerize full-stack web applications with Docker for consistent builds across environments.",
             "Manage container images in Azure Container Registry and provision infrastructure with Terraform.",
-            "Deploy and troubleshoot cloud-hosted services on Microsoft Azure.",
+            "Deploy, monitor, and optimize cloud-hosted services on Microsoft Azure.",
         ],
     },
     {
@@ -148,11 +168,11 @@ CORE_SKILLS = [
         "accent": "green",
         "icon": "pipeline",
         "focus": "Automation",
-        "tags": ["GitHub Actions", "Git & GitHub", "Automated Testing", "Deployment Pipelines"],
+        "tags": ["GitHub Actions", "Git & GitHub", "Automated Testing", "Power Automate"],
         "highlights": [
             "Build automated build, test, and deployment workflows using GitHub Actions.",
             "Maintain clean Git branching, commit history, and pull request workflows.",
-            "Verify application behavior with automated pytest suites before shipping.",
+            "Automate operational and onboarding workflows using Power Automate and Python.",
         ],
     },
     {
@@ -165,24 +185,24 @@ CORE_SKILLS = [
         "focus": "Systems & CLI",
         "tags": ["Ubuntu Linux", "Bash & Cron", "Python 3 & Flask", "Nmap & UFW"],
         "highlights": [
-            "Started from zero in Linux and built real Ubuntu administration workflows step by step.",
-            "Write Bash automation scripts scheduled via cron and hardened with UFW firewall rules.",
-            "Develop Python CLI utilities and database-backed Flask web applications.",
+            "Administer Ubuntu Linux servers, cron schedules, Apache2 services, and UFW firewall rules.",
+            "Write Bash and Python automation scripts for network discovery, telemetry, and FinOps audits.",
+            "Develop database-backed Flask web applications with clean RESTful routes.",
         ],
     },
     {
         "id": "reliability-ops",
         "category": "Operations",
-        "title": "Service Reliability & Operations",
-        "summary": "Bringing structured incident discipline, operational clarity, and user-first design to every build.",
+        "title": "Service Reliability, ITIL & Identity",
+        "summary": "Bringing structured incident discipline, M365/Entra ID expertise, and operational clarity.",
         "accent": "peach",
         "icon": "shield",
         "focus": "SRE & Support",
-        "tags": ["ITIL Service Operations", "SQLite & Flask-SQLAlchemy", "Troubleshooting", "UI/UX (Figma)"],
+        "tags": ["ITIL Foundation", "Entra ID & SSO", "Microsoft 365", "Power BI Reporting"],
         "highlights": [
-            "Apply calm, methodical troubleshooting to keep Linux and cloud systems running smoothly.",
-            "Design clean relational schemas with SQLite and Flask-SQLAlchemy.",
-            "Combine operational reliability with clear, responsive interfaces.",
+            "Apply ITIL Foundation incident and service-request discipline to keep systems running smoothly.",
+            "Support identity, access, and SSO workflows (Entra ID, Intune, Microsoft 365).",
+            "Build operational dashboards and network utilization reports in Power BI.",
         ],
     },
 ]
@@ -196,6 +216,54 @@ CLOUD_SERVERS = [
     {"name": "testing-api-service", "env": "Test", "status": "running"},
     {"name": "staging-analytics", "env": "Staging", "status": "stopped"},
     {"name": "dev-sandbox-hanita", "env": "Dev", "status": "running"},
+]
+
+DEVOPS_TICKETS = [
+    {
+        "id": "INC-1042",
+        "title": "Azure App Service high memory alert (88%)",
+        "category": "Cloud / Azure",
+        "priority": "P1 - Critical",
+        "sla": "15m",
+        "status": "In Progress",
+        "runbook": "Inspect container metrics, scale out instance, capture heap/process snapshot",
+    },
+    {
+        "id": "INC-1041",
+        "title": "GitHub Actions CI build failing on Docker push",
+        "category": "CI/CD",
+        "priority": "P2 - High",
+        "sla": "1h",
+        "status": "Investigating",
+        "runbook": "Verify ACR service principal token & GitHub Actions secrets",
+    },
+    {
+        "id": "REQ-2089",
+        "title": "Entra ID SSO & MFA reset for new remote engineer",
+        "category": "Identity & Access",
+        "priority": "P3 - Normal",
+        "sla": "4h",
+        "status": "Resolved",
+        "runbook": "Verify identity, trigger SSPR / MFA re-registration, confirm M365 group access",
+    },
+    {
+        "id": "INC-1039",
+        "title": "Ubuntu Linux /var/log disk usage above 85%",
+        "category": "Linux Ops",
+        "priority": "P2 - High",
+        "sla": "1h",
+        "status": "Resolved",
+        "runbook": "Run logrotate check, archive old logs, verify cron cleanup job",
+    },
+    {
+        "id": "REQ-2085",
+        "title": "After-hours Dev/Test VM auto-shutdown policy",
+        "category": "FinOps",
+        "priority": "P3 - Normal",
+        "sla": "1d",
+        "status": "Automated",
+        "runbook": "Scheduled Python FinOps audit flags idle Dev/Test instances at 19:00 SGT",
+    },
 ]
 
 COST_OPTIMIZER_HTML = """
@@ -246,6 +314,66 @@ COST_OPTIMIZER_HTML = """
             <p><strong>Estimated daily cost savings:</strong> ${{ audit.daily_savings_sgd }} SGD / day</p>
             <p><strong>Projected monthly savings (30 days):</strong> ${{ audit.monthly_savings_sgd }} SGD / month</p>
         </div>
+    </div>
+</body>
+</html>
+"""
+
+TICKET_TRIAGE_HTML = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevOps Incident & Ticket Triage — Hanita Ab Hamid</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 40px 16px; margin: 0; }
+        .container { max-width: 920px; margin: auto; background: #1e293b; padding: 28px; border-radius: 12px; border: 1px solid #334155; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .back-link { color: #38bdf8; text-decoration: none; font-size: 0.95rem; }
+        .badge { background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+        h2 { margin: 0 0 8px 0; }
+        .subtitle { color: #94a3b8; font-size: 0.95rem; margin-bottom: 20px; }
+        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .metric { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 14px; }
+        .metric-label { color: #94a3b8; font-size: 0.78rem; text-transform: uppercase; }
+        .metric-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px 10px; border-bottom: 1px solid #334155; text-align: left; vertical-align: top; font-size: 0.92rem; }
+        th { color: #94a3b8; font-size: 0.78rem; text-transform: uppercase; }
+        .p1 { color: #f87171; font-weight: 700; }
+        .p2 { color: #fbbf24; font-weight: 600; }
+        .p3 { color: #34d399; font-weight: 600; }
+        .runbook { color: #cbd5e1; font-size: 0.86rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <a href="/" class="back-link">← Back to Portfolio</a>
+            <span class="badge">ITIL & DevOps Daily Operations</span>
+        </div>
+        <h2>DevOps Incident & Ticket Triage Console</h2>
+        <p class="subtitle">Daily Cloud Support & DevOps operational queue tracking SLA targets, severity, and automated runbook actions.</p>
+        <div class="metrics">
+            <div class="metric"><div class="metric-label">Active Queue</div><div class="metric-val">{{ tickets|length }} Tickets</div></div>
+            <div class="metric"><div class="metric-label">SLA Compliance</div><div class="metric-val">100%</div></div>
+            <div class="metric"><div class="metric-label">P1 Critical</div><div class="metric-val">{{ p1_count }}</div></div>
+            <div class="metric"><div class="metric-label">Resolved / Auto</div><div class="metric-val">{{ resolved_count }}</div></div>
+        </div>
+        <table>
+            <tr><th>ID</th><th>Issue</th><th>Category</th><th>Priority (SLA)</th><th>Status</th><th>Runbook Action</th></tr>
+            {% for t in tickets %}
+            <tr>
+                <td><strong>{{ t.id }}</strong></td>
+                <td>{{ t.title }}</td>
+                <td>{{ t.category }}</td>
+                <td class="{{ 'p1' if 'P1' in t.priority else ('p2' if 'P2' in t.priority else 'p3') }}">{{ t.priority }} ({{ t.sla }})</td>
+                <td>{{ t.status }}</td>
+                <td class="runbook">{{ t.runbook }}</td>
+            </tr>
+            {% endfor %}
+        </table>
     </div>
 </body>
 </html>
@@ -366,7 +494,7 @@ def admin_required(view_func):
     @wraps(view_func)
     def wrapped(*args, **kwargs):
         if not is_admin():
-            flash("Please log in as admin to add or edit assignments.", "error")
+            flash("Please log in as admin to add or edit portfolio items.", "error")
             return redirect(url_for("login", next=request.path))
         return view_func(*args, **kwargs)
 
@@ -377,9 +505,10 @@ def seed_database():
     profile_row = Profile.query.first()
     if profile_row is None:
         db.session.add(Profile(**INITIAL_PROFILE))
-    elif profile_row.bio.startswith(OLD_DEFAULT_BIO_PREFIX):
+    elif any(profile_row.bio.startswith(prefix) for prefix in OLD_DEFAULT_BIO_PREFIXES):
         profile_row.name = INITIAL_PROFILE["name"]
         profile_row.role = INITIAL_PROFILE["role"]
+        profile_row.location = INITIAL_PROFILE["location"]
         profile_row.availability = INITIAL_PROFILE["availability"]
         profile_row.bio = INITIAL_PROFILE["bio"]
     elif profile_row.name == "Hanita Binte Hamid":
@@ -388,8 +517,14 @@ def seed_database():
     if AssignmentProject.query.first() is None:
         for proj in INITIAL_PROJECTS:
             db.session.add(AssignmentProject(**proj))
-    elif not AssignmentProject.query.filter_by(repo_url="/cost-optimizer").first():
-        db.session.add(AssignmentProject(**INITIAL_PROJECTS[-1]))
+    else:
+        for proj in INITIAL_PROJECTS:
+            existing = AssignmentProject.query.filter_by(repo_url=proj["repo_url"]).first()
+            if existing is None:
+                db.session.add(AssignmentProject(**proj))
+            elif existing.tab_label in ("Capstone Project", "Assignment 1", "Assignment 2"):
+                existing.tab_label = proj["tab_label"]
+                existing.tag = proj["tag"]
 
     db.session.commit()
 
@@ -441,7 +576,7 @@ def build_social_links(profile_row):
                 "status": "Channel",
                 "stat_label": "CHANNEL",
                 "stat_value": "@hanita.datascience",
-                "description": "Tech demos, learning walkthroughs, and project showcases.",
+                "description": "Tech demos, learning walkthroughs, and engineering showcases.",
             }
         )
     if profile_row and profile_row.email:
@@ -457,7 +592,7 @@ def build_social_links(profile_row):
                 "status": "Direct",
                 "stat_label": "INBOX",
                 "stat_value": profile_row.email,
-                "description": "Reach out directly about roles, collaborations, or project feedback.",
+                "description": "Reach out directly about roles, collaborations, or feedback.",
             }
         )
     return links
@@ -553,6 +688,20 @@ def cost_optimizer():
     return render_template_string(COST_OPTIMIZER_HTML, audit=run_cost_audit())
 
 
+@app.route("/ticket-triage")
+def ticket_triage():
+    p1_count = sum(1 for t in DEVOPS_TICKETS if "P1" in t["priority"])
+    resolved_count = sum(
+        1 for t in DEVOPS_TICKETS if t["status"] in ("Resolved", "Automated")
+    )
+    return render_template_string(
+        TICKET_TRIAGE_HTML,
+        tickets=DEVOPS_TICKETS,
+        p1_count=p1_count,
+        resolved_count=resolved_count,
+    )
+
+
 @app.route("/comments/add", methods=["POST"])
 @login_required
 def add_comment():
@@ -572,7 +721,7 @@ def login():
         if identifier == ADMIN_USERNAME and check_password_hash(ADMIN_PASSWORD_HASH, password):
             session.pop("user_id", None)
             session["is_admin"] = True
-            flash("Logged in as Admin. You can manage assignments and post comments.", "success")
+            flash("Logged in as Admin. You can manage portfolio items and post comments.", "success")
             return redirect(next_url)
 
         user = User.query.filter(
@@ -657,7 +806,7 @@ def logout():
 @app.route("/projects/add", methods=["POST"])
 @admin_required
 def add_project():
-    tab_label = request.form.get("tab_label", "").strip() or "Assignment"
+    tab_label = request.form.get("tab_label", "").strip() or "Engineering"
     title = request.form.get("title", "").strip()
     tag = request.form.get("tag", "").strip() or tab_label
     description = request.form.get("description", "").strip()
@@ -666,7 +815,7 @@ def add_project():
     repo_url = request.form.get("repo_url", "").strip()
 
     if not title or not description:
-        flash("Assignment title and description are required.", "error")
+        flash("Title and description are required.", "error")
         return redirect(url_for("home") + "#projects")
 
     project = AssignmentProject(
