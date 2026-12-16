@@ -19,11 +19,15 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS_STUDENT }}
 
-      - name: Build and push image in ACR
+      - name: Log in to ACR
+        run: az acr login --name $ACR_NAME
+
+      - name: Build and push image
         run: |
-          az acr build --registry $ACR_NAME \
-            --image $IMAGE_NAME:${{ github.sha }} \
-            --image $IMAGE_NAME:latest .
+          docker build \
+            -t $ACR_NAME.azurecr.io/$IMAGE_NAME:${{ github.sha }} \
+            -t $ACR_NAME.azurecr.io/$IMAGE_NAME:latest .
+          docker push --all-tags $ACR_NAME.azurecr.io/$IMAGE_NAME
 
       - uses: azure/aks-set-context@v4
         with:
