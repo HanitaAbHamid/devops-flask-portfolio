@@ -1,0 +1,49 @@
+name: Deploy to AKS (Student)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - '**.html'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-aks-student
+  cancel-in-progress: true
+
+env:
+  ACR_NAME: crhanitaportfolio
+  IMAGE_NAME: hanita-portfolio
+  RESOURCE_GROUP: rg-hanita-portfolio
+  CLUSTER_NAME: hanita-portfolio
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS_STUDENT }}
+
+      - name: Log in to ACR
+        run: az acr login --name $ACR_NAME
+
+      - name: Build and push image
+        run: |
+          docker build \
+            -t $ACR_NAME.azurecr.io/$IMAGE_NAME:${{ github.sha }} \
+            -t $ACR_NAME.azurecr.io/$IMAGE_NAME:latest .
+          docker push --all-tags $ACR_NAME.azurecr.io/$IMAGE_NAME
+
+      - uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ env.CLUSTER_NAME }}
+
+      - uses: azure/k8s-deploy@v5
+        with:
+          manifests: k8s-student.yml
+          images: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
