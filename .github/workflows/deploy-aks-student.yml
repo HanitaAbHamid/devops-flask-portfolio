@@ -6,7 +6,7 @@ on:
 env:
   ACR_NAME: crhanitaportfolio
   IMAGE_NAME: hanita-portfolio
-  RESOURCE_GROUP: <RG>
+  RESOURCE_GROUP: rg-hanita-portfolio
   CLUSTER_NAME: hanita-portfolio
 
 jobs:
