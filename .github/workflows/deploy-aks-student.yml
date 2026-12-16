@@ -1,7 +1,16 @@
 name: Deploy to AKS (Student)
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - '**.html'
   workflow_dispatch:
+
+concurrency:
+  group: deploy-aks-student
+  cancel-in-progress: true
 
 env:
   ACR_NAME: crhanitaportfolio
