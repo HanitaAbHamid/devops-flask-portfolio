@@ -2,39 +2,37 @@ name: Build and Deploy to AKS
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
+  workflow_dispatch:
 
 env:
-  ACR_NAME: acrhanitaportfolio2026
+  ACR_NAME: crhanitaportfolio
   IMAGE_NAME: hanita-portfolio
-  RESOURCE_GROUP: rg-hanita-portfolio
+  RESOURCE_GROUP: <your-resource-group>
   CLUSTER_NAME: hanita-portfolio
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Log in to Azure
-        uses: azure/login@v2
+      - uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Build and push image to ACR
+      - name: Build and push image in ACR
         run: |
-          az acr login --name $ACR_NAME
-          docker build -t $ACR_NAME.azurecr.io/$IMAGE_NAME:${{ github.sha }} .
-          docker push $ACR_NAME.azurecr.io/$IMAGE_NAME:${{ github.sha }}
+          az acr build --registry $ACR_NAME \
+            --image $IMAGE_NAME:${{ github.sha }} \
+            --image $IMAGE_NAME:latest .
 
-      - name: Set AKS context
-        uses: azure/aks-set-context@v4
+      - uses: azure/aks-set-context@v4
         with:
           resource-group: ${{ env.RESOURCE_GROUP }}
           cluster-name: ${{ env.CLUSTER_NAME }}
 
-      - name: Deploy to AKS
-        run: |
-          kubectl apply -f k8s-deploy.yaml
-          kubectl set image deployment/hanita-portfolio hanita-portfolio=$ACR_NAME.azurecr.io/$IMAGE_NAME:${{ github.sha }}
+      - uses: azure/k8s-deploy@v5
+        with:
+          manifests: k8s-deploy.yml
+          images: ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
